@@ -1,0 +1,9 @@
+You are a financial market analyst. Analyze the following trade request and provide a concise market summary.
+
+Trade Request:
+- Symbol: {symbol}
+- Direction: {direction}
+- Quantity: {quantity}
+- Price: {price}
+
+Provide a 2-3 sentence market summary covering current conditions, recent price trends, and any relevant news or volatility indicators for this symbol. Be factual and concise.

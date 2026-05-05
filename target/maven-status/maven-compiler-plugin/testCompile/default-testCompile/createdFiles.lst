@@ -1,0 +1,3 @@
+com\tradeintelligence\application\TradeGraphTest.class
+com\tradeintelligence\infrastructure\web\TradeControllerIntegrationTest.class
+com\tradeintelligence\infrastructure\web\TradeControllerTest.class
