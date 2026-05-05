@@ -10,4 +10,4 @@ Market Summary:
 {marketSummary}
 
 Suggest a single optimized price as a decimal number. Consider bid-ask spread, market impact, and current conditions.
-Respond with ONLY the numeric price — no currency symbol, no explanation.
+Respond with ONLY the format: PRICE:<decimal_number> — no currency symbol, no other text.

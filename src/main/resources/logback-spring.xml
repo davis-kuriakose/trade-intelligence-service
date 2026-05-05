@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         Console appender
+         Pattern includes the MDC requestId populated by TraceFilter.
+         ═══════════════════════════════════════════════════════════════ -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{requestId}] %-5level %logger{36} - %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         Default (non-production) logging levels
+         Active whenever spring.profiles.active is NOT "prod".
+         Sets the application package to DEBUG so node-level AI calls
+         and graph state transitions are visible during development.
+         ═══════════════════════════════════════════════════════════════ -->
+    <springProfile name="!prod">
+        <logger name="com.tradeintelligence" level="DEBUG" additivity="false">
+            <appender-ref ref="CONSOLE"/>
+        </logger>
+    </springProfile>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         Production logging levels
+         Restricts the application package to INFO to reduce noise.
+         ═══════════════════════════════════════════════════════════════ -->
+    <springProfile name="prod">
+        <logger name="com.tradeintelligence" level="INFO" additivity="false">
+            <appender-ref ref="CONSOLE"/>
+        </logger>
+    </springProfile>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         Root logger — INFO for all third-party libraries
+         ═══════════════════════════════════════════════════════════════ -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>

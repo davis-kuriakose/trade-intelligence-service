@@ -25,23 +25,27 @@ public class TradeGraphConfig {
             MarketAnalyzerNode market,
             RiskAssessorNode risk,
             PriceOptimizerNode price,
-            RejectionNode rejection) throws Exception {
+            RejectionNode rejection) {
 
-        return new StateGraph<>(TradeState::new)
-                .addNode("marketAnalyzer", AsyncNodeAction.node_async(market))
-                .addNode("riskAssessor",   AsyncNodeAction.node_async(risk))
-                .addNode("priceOptimizer", AsyncNodeAction.node_async(price))
-                .addNode("rejection",      AsyncNodeAction.node_async(rejection))
-                .addEdge(START, "marketAnalyzer")
-                .addEdge("marketAnalyzer", "riskAssessor")
-                .addConditionalEdges(
-                        "riskAssessor",
-                        AsyncEdgeAction.edge_async(state ->
-                                state.riskLevel() == RiskLevel.HIGH ? "high" : "low"),
-                        Map.of("high", "rejection", "low", "priceOptimizer")
-                )
-                .addEdge("priceOptimizer", END)
-                .addEdge("rejection", END)
-                .compile();
+        try {
+            return new StateGraph<>(TradeState::new)
+                    .addNode("marketAnalyzer", AsyncNodeAction.node_async(market))
+                    .addNode("riskAssessor",   AsyncNodeAction.node_async(risk))
+                    .addNode("priceOptimizer", AsyncNodeAction.node_async(price))
+                    .addNode("rejection",      AsyncNodeAction.node_async(rejection))
+                    .addEdge(START, "marketAnalyzer")
+                    .addEdge("marketAnalyzer", "riskAssessor")
+                    .addConditionalEdges(
+                            "riskAssessor",
+                            AsyncEdgeAction.edge_async(state ->
+                                    state.riskLevel() == RiskLevel.HIGH ? "high" : "low"),
+                            Map.of("high", "rejection", "low", "priceOptimizer")
+                    )
+                    .addEdge("priceOptimizer", END)
+                    .addEdge("rejection", END)
+                    .compile();
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to compile trade graph", e);
+        }
     }
 }

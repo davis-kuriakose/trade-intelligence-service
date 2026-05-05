@@ -61,7 +61,7 @@ class TradeGraphTest {
     }
 
     @Test
-    void lowRiskPath_tradeApprovedWithOptimisedPrice() throws Exception {
+    void should_approveTradeWithOptimisedPrice_when_riskIsLow() throws Exception {
         var graph = buildGraph(
                 req -> Optional.of("Stable market conditions for AAPL"),
                 (req, summary) -> Optional.of(RiskLevel.LOW),
@@ -79,7 +79,7 @@ class TradeGraphTest {
     }
 
     @Test
-    void mediumRiskPath_tradeApproved() throws Exception {
+    void should_approveTrade_when_riskIsMedium() throws Exception {
         var graph = buildGraph(
                 req -> Optional.of("Mixed signals detected"),
                 (req, summary) -> Optional.of(RiskLevel.MEDIUM),
@@ -96,7 +96,7 @@ class TradeGraphTest {
     }
 
     @Test
-    void highRiskPath_tradeRejectedWithReason() throws Exception {
+    void should_rejectTradeWithReason_when_riskIsHigh() throws Exception {
         var graph = buildGraph(
                 req -> Optional.of("High volatility environment"),
                 (req, summary) -> Optional.of(RiskLevel.HIGH),
@@ -114,7 +114,7 @@ class TradeGraphTest {
     }
 
     @Test
-    void emptyPortResponses_failSafeDefaultsToHighRisk() throws Exception {
+    void should_rejectTrade_when_allPortsReturnEmpty() throws Exception {
         var graph = buildGraph(
                 req -> Optional.empty(),
                 (req, summary) -> Optional.empty(),

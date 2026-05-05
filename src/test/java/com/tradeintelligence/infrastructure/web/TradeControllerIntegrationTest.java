@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("default")
 @TestPropertySource(properties = {
         "spring.ai.anthropic.api-key=sk-ant-test-not-used-in-default-profile",
-        "spring.ai.ollama.base-url=http://192.168.178.101:11434"
+        "spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}"
 })
 @Tag("integration")
 class TradeControllerIntegrationTest {

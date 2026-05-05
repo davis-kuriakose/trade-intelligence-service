@@ -1,0 +1,35 @@
+# trade-intelligence-service — local development stack
+# Ollama runs on the HOST machine (not containerised).
+# Docker Desktop: use host.docker.internal to reach host services.
+# Linux Docker: use the host's LAN IP or bridge gateway instead.
+#
+# Usage:
+#   Default (Ollama):  docker compose up
+#   Claude profile:    SPRING_PROFILES_ACTIVE=claude ANTHROPIC_API_KEY=sk-ant-... docker compose up
+
+services:
+  trade-intelligence-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: trade-intelligence-service:latest
+    container_name: trade-intelligence-service
+    ports:
+      - "8080:8080"
+    environment:
+      # Profile selects AI provider: "default" = Ollama, "claude" = Anthropic
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
+      # Ollama runs on the host — use host.docker.internal (Docker Desktop)
+      # or replace with your host LAN IP on Linux (e.g. 192.168.178.101)
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma4:e4b}
+      # Uncomment to use the claude profile:
+      # ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    healthcheck:
+      # wget is available in alpine; curl is not always present
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped

@@ -3,15 +3,13 @@ package com.tradeintelligence.infrastructure.ai.claude;
 import com.tradeintelligence.domain.model.RiskLevel;
 import com.tradeintelligence.domain.model.TradeRequest;
 import com.tradeintelligence.domain.port.RiskAssessmentPort;
+import com.tradeintelligence.infrastructure.ai.PromptRenderer;
 import org.springframework.ai.anthropic.AnthropicChatModel;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.context.annotation.Profile;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
@@ -25,14 +23,13 @@ public class ClaudeRiskAssessmentAdapter implements RiskAssessmentPort {
 
     public ClaudeRiskAssessmentAdapter(AnthropicChatModel chatModel) throws IOException {
         this.chatClient = ChatClient.create(chatModel);
-        this.template = new ClassPathResource("prompts/risk-assessor.txt")
-                .getContentAsString(StandardCharsets.UTF_8);
+        this.template = PromptRenderer.loadTemplate("prompts/risk-assessor.txt");
     }
 
     @Override
     public Optional<RiskLevel> assess(TradeRequest request, String marketSummary) {
         try {
-            String prompt = new PromptTemplate(template).render(Map.of(
+            String prompt = PromptRenderer.render(template, Map.of(
                     "symbol", request.symbol(),
                     "direction", request.direction().name(),
                     "quantity", String.valueOf(request.quantity()),

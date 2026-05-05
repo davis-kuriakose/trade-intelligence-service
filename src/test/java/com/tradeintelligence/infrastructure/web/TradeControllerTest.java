@@ -1,6 +1,7 @@
 package com.tradeintelligence.infrastructure.web;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.tradeintelligence.application.TradeAnalysisException;
 import com.tradeintelligence.application.TradeAnalysisService;
 import com.tradeintelligence.domain.model.RiskLevel;
 import com.tradeintelligence.domain.model.TradeDecision;
@@ -9,7 +10,7 @@ import com.tradeintelligence.domain.model.TradeRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -27,11 +28,11 @@ class TradeControllerTest {
     @Autowired
     ObjectMapper objectMapper;
 
-    @MockBean
+    @MockitoBean
     TradeAnalysisService tradeAnalysisService;
 
     @Test
-    void postAnalyze_approvedTrade_returns200WithDecision() throws Exception {
+    void should_return200WithDecision_when_tradeIsApproved() throws Exception {
         TradeDecision approved = new TradeDecision(true, RiskLevel.LOW, "Stable market", 148.5, null);
         when(tradeAnalysisService.analyze(any())).thenReturn(approved);
 
@@ -48,7 +49,7 @@ class TradeControllerTest {
     }
 
     @Test
-    void postAnalyze_rejectedTrade_returns200WithRejectionReason() throws Exception {
+    void should_return200WithRejectionReason_when_tradeIsRejected() throws Exception {
         TradeDecision rejected = new TradeDecision(false, RiskLevel.HIGH, "Volatile market", 0.0,
                 "Excessive volatility detected");
         when(tradeAnalysisService.analyze(any())).thenReturn(rejected);
@@ -65,7 +66,7 @@ class TradeControllerTest {
     }
 
     @Test
-    void postAnalyze_invalidDirection_returns400() throws Exception {
+    void should_return400_when_directionIsInvalid() throws Exception {
         String badJson = """
                 {"symbol":"AAPL","direction":"INVALID","quantity":100,"price":145.0}
                 """;
@@ -78,7 +79,7 @@ class TradeControllerTest {
     }
 
     @Test
-    void postAnalyze_serviceThrows_returns500() throws Exception {
+    void should_return500_when_serviceThrowsRuntimeException() throws Exception {
         when(tradeAnalysisService.analyze(any()))
                 .thenThrow(new RuntimeException("Pipeline failure"));
 
@@ -89,5 +90,20 @@ class TradeControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.error").isNotEmpty());
+    }
+
+    @Test
+    @SuppressWarnings("null")
+    void should_return503_when_serviceThrowsTradeAnalysisException() throws Exception {
+        when(tradeAnalysisService.analyze(any()))
+                .thenThrow(new TradeAnalysisException("pipeline failed"));
+
+        TradeRequest request = new TradeRequest("AAPL", TradeDirection.BUY, 100, 145.0);
+
+        mockMvc.perform(post("/trades/analyze")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.error").value(org.hamcrest.Matchers.containsStringIgnoringCase("pipeline")));
     }
 }

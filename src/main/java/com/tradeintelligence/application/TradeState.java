@@ -14,7 +14,7 @@ public class TradeState extends AgentState {
     }
 
     public static Map<String, Object> of(TradeRequest request) {
-        return Map.of("request", request);
+        return new java.util.HashMap<>(Map.of("request", request));
     }
 
     public TradeRequest request() {

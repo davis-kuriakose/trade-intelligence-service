@@ -2,15 +2,13 @@ package com.tradeintelligence.infrastructure.ai.ollama;
 
 import com.tradeintelligence.domain.model.TradeRequest;
 import com.tradeintelligence.domain.port.PriceOptimizationPort;
+import com.tradeintelligence.infrastructure.ai.PromptRenderer;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.context.annotation.Profile;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -20,21 +18,20 @@ import java.util.regex.Pattern;
 @Profile("default")
 public class OllamaPriceOptimizationAdapter implements PriceOptimizationPort {
 
-    private static final Pattern PRICE_PATTERN = Pattern.compile("[\\d]+(?:\\.[\\d]+)?");
+    private static final Pattern PRICE_PATTERN = Pattern.compile("PRICE:(\\d+(?:\\.\\d+)?)");
 
     private final ChatClient chatClient;
     private final String template;
 
     public OllamaPriceOptimizationAdapter(OllamaChatModel chatModel) throws IOException {
         this.chatClient = ChatClient.create(chatModel);
-        this.template = new ClassPathResource("prompts/price-optimizer.txt")
-                .getContentAsString(StandardCharsets.UTF_8);
+        this.template = PromptRenderer.loadTemplate("prompts/price-optimizer.txt");
     }
 
     @Override
     public Optional<Double> optimize(TradeRequest request, String marketSummary) {
         try {
-            String prompt = new PromptTemplate(template).render(Map.of(
+            String prompt = PromptRenderer.render(template, Map.of(
                     "symbol", request.symbol(),
                     "direction", request.direction().name(),
                     "quantity", String.valueOf(request.quantity()),
@@ -53,7 +50,7 @@ public class OllamaPriceOptimizationAdapter implements PriceOptimizationPort {
         Matcher matcher = PRICE_PATTERN.matcher(content.trim());
         if (matcher.find()) {
             try {
-                return Optional.of(Double.parseDouble(matcher.group()));
+                return Optional.of(Double.parseDouble(matcher.group(1)));
             } catch (NumberFormatException ignored) {
             }
         }
