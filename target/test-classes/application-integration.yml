@@ -1,8 +1,0 @@
-spring:
-  ai:
-    anthropic:
-      api-key: sk-ant-test-not-used-in-default-profile
-    ollama:
-      base-url: ${OLLAMA_BASE_URL:http://192.168.178.101:11434}
-      chat:
-        model: ${OLLAMA_MODEL:gemma4:e4b}
